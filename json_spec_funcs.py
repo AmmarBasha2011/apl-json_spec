@@ -1,0 +1,265 @@
+"""مولّد تلقائياً — مكتبة json_spec لـ APL.
+
+مكتبة jsonspec للغة APL.
+
+كل الأسماء وُلّدت آلياً من معرّفات الحزمة الحقيقية jsonspec، وتُرجم كل اسم إلى مسار
+Python كامل. كل عنصر يشير إلى كائن Python حقيقي في الحزمة.
+"""
+
+import re
+
+JSON_SPEC_FUNCS = {
+    "جسونسبيك_بوينتير_باسيس_بوينتير": "jsonspec.pointer.bases.Pointer",
+    "جسونسبيك_بوينتير_باسيس_بوينتير_بارس": "jsonspec.pointer.bases.Pointer.parse",
+    "جسونسبيك_بوينتير_باسيس_بوينتير_توكين": "jsonspec.pointer.bases.PointerToken",
+    "جسونسبيك_بوينتير_باسيس_بوينتير_توكين_يكستراكت": "jsonspec.pointer.bases.PointerToken.extract",
+    "جسونسبيك_بوينتير_باسيس_بوينتير_يكستراكت": "jsonspec.pointer.bases.Pointer.extract",
+    "جسونسبيك_بوينتير_باسيس_تشيلد_توكين": "jsonspec.pointer.bases.ChildToken",
+    "جسونسبيك_بوينتير_باسيس_تشيلد_توكين_يكستراكت": "jsonspec.pointer.bases.ChildToken.extract",
+    "جسونسبيك_بوينتير_باسيس_تشيلد_توكين_يكستراكت_تسلسل": "jsonspec.pointer.bases.ChildToken.extract_sequence",
+    "جسونسبيك_بوينتير_باسيس_تشيلد_توكين_يكستراكت_مابينج": "jsonspec.pointer.bases.ChildToken.extract_mapping",
+    "جسونسبيك_بوينتير_باسيس_دوكومينت_بوينتير": "jsonspec.pointer.bases.DocumentPointer",
+    "جسونسبيك_بوينتير_باسيس_دوكومينت_بوينتير_هل_ينير": "jsonspec.pointer.bases.DocumentPointer.is_inner",
+    "جسونسبيك_بوينتير_باسيس_دوكومينت_بوينتير_يكستراكت": "jsonspec.pointer.bases.DocumentPointer.extract",
+    "جسونسبيك_بوينتير_باسيس_دوكومينت_بوينتير_يندسويث": "jsonspec.pointer.bases.DocumentPointer.endswith",
+    "جسونسبيك_بوينتير_باسيس_ستاجيس_توكين": "jsonspec.pointer.bases.StagesToken",
+    "جسونسبيك_بوينتير_باسيس_ستاجيس_توكين_يكستراكت": "jsonspec.pointer.bases.StagesToken.extract",
+    "جسونسبيك_بوينتير_ستاجيس_ستاج": "jsonspec.pointer.stages.stage",
+    "جسونسبيك_بوينتير_ستاجيس_ستاجيد": "jsonspec.pointer.stages.Staged",
+    "جسونسبيك_بوينتير_يكستراكت": "jsonspec.pointer.extract",
+    "جسونسبيك_بوينتير_يكسيبتيونس_آخر_يليمينت": "jsonspec.pointer.exceptions.LastElement",
+    "جسونسبيك_بوينتير_يكسيبتيونس_اوت_من_باوندس": "jsonspec.pointer.exceptions.OutOfBounds",
+    "جسونسبيك_بوينتير_يكسيبتيونس_اوت_من_مدى": "jsonspec.pointer.exceptions.OutOfRange",
+    "جسونسبيك_بوينتير_يكسيبتيونس_بارس_خطأ": "jsonspec.pointer.exceptions.ParseError",
+    "جسونسبيك_بوينتير_يكسيبتيونس_ريف_خطأ": "jsonspec.pointer.exceptions.RefError",
+    "جسونسبيك_بوينتير_يكسيبتيونس_ورونج_نوع": "jsonspec.pointer.exceptions.WrongType",
+    "جسونسبيك_بوينتير_يكسيبتيونس_ونستاجيد_خطأ": "jsonspec.pointer.exceptions.UnstagedError",
+    "جسونسبيك_بوينتير_يكسيبتيونس_يكستراكت_خطأ": "jsonspec.pointer.exceptions.ExtractError",
+    "جسونسبيك_ريفيرينك_باسيس_بروفيدير": "jsonspec.reference.bases.Provider",
+    "جسونسبيك_ريفيرينك_باسيس_ريجيستري": "jsonspec.reference.bases.Registry",
+    "جسونسبيك_ريفيرينك_باسيس_ريجيستري_بروتوتيب": "jsonspec.reference.bases.Registry.prototype",
+    "جسونسبيك_ريفيرينك_باسيس_ريجيستري_ريسولف": "jsonspec.reference.bases.Registry.resolve",
+    "جسونسبيك_ريفيرينك_باسيس_لوكال_ريجيستري": "jsonspec.reference.bases.LocalRegistry",
+    "جسونسبيك_ريفيرينك_باسيس_لوكال_ريجيستري_بروتوتيب": "jsonspec.reference.bases.LocalRegistry.prototype",
+    "جسونسبيك_ريفيرينك_بروفيديرس_بروكسي_بروفيدير": "jsonspec.reference.providers.ProxyProvider",
+    "جسونسبيك_ريفيرينك_بروفيديرس_بكج_بروفيدير": "jsonspec.reference.providers.PkgProvider",
+    "جسونسبيك_ريفيرينك_بروفيديرس_بكج_بروفيدير_حمّل": "jsonspec.reference.providers.PkgProvider.load",
+    "جسونسبيك_ريفيرينك_بروفيديرس_سبيك_بروفيدير": "jsonspec.reference.providers.SpecProvider",
+    "جسونسبيك_ريفيرينك_بروفيديرس_فيليسيستيم_بروفيدير": "jsonspec.reference.providers.FilesystemProvider",
+    "جسونسبيك_ريفيرينك_ريسولف": "jsonspec.reference.resolve",
+    "جسونسبيك_ريفيرينك_وتيل_ريف": "jsonspec.reference.util.ref",
+    "جسونسبيك_ريفيرينك_يكسيبتيونس_فوربيدين": "jsonspec.reference.exceptions.Forbidden",
+    "جسونسبيك_ريفيرينك_يكسيبتيونس_نوت_فاوند": "jsonspec.reference.exceptions.NotFound",
+    "جسونسبيك_فاليداتورس_باسيس_ريفيرينك_فاليداتور": "jsonspec.validators.bases.ReferenceValidator",
+    "جسونسبيك_فاليداتورس_باسيس_ريفيرينك_فاليداتور_فاليدات": "jsonspec.validators.bases.ReferenceValidator.validate",
+    "جسونسبيك_فاليداتورس_باسيس_ريفيرينك_فاليداتور_هل_وبتيونال": "jsonspec.validators.bases.ReferenceValidator.is_optional",
+    "جسونسبيك_فاليداتورس_باسيس_ريفيرينك_فاليداتور_يملك_افتراضي": "jsonspec.validators.bases.ReferenceValidator.has_default",
+    "جسونسبيك_فاليداتورس_باسيس_فاليداتور": "jsonspec.validators.bases.Validator",
+    "جسونسبيك_فاليداتورس_باسيس_فاليداتور_فاليدات": "jsonspec.validators.bases.Validator.validate",
+    "جسونسبيك_فاليداتورس_باسيس_فاليداتور_هل_وبتيونال": "jsonspec.validators.bases.Validator.is_optional",
+    "جسونسبيك_فاليداتورس_باسيس_فاليداتور_يملك_افتراضي": "jsonspec.validators.bases.Validator.has_default",
+    "جسونسبيك_فاليداتورس_بوينتير_وتيل_بوينتير_اربط": "jsonspec.validators.pointer_util.pointer_join",
+    "جسونسبيك_فاليداتورس_حمّل": "jsonspec.validators.load",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور": "jsonspec.validators.draft03.Draft03Validator",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات": "jsonspec.validators.draft03.Draft03Validator.validate",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_أدنى_طول": "jsonspec.validators.draft03.Draft03Validator.validate_min_length",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_أدنى_عناصر": "jsonspec.validators.draft03.Draft03Validator.validate_min_items",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_أقصى_طول": "jsonspec.validators.draft03.Draft03Validator.validate_max_length",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_أقصى_عناصر": "jsonspec.validators.draft03.Draft03Validator.validate_max_items",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_باتيرن": "jsonspec.validators.draft03.Draft03Validator.validate_pattern",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_بروبيرتيس": "jsonspec.validators.draft03.Draft03Validator.validate_properties",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_ديبيندينسيس": "jsonspec.validators.draft03.Draft03Validator.validate_dependencies",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_ديسالو": "jsonspec.validators.draft03.Draft03Validator.validate_disallow",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_ديفيسيبل_حسب": "jsonspec.validators.draft03.Draft03Validator.validate_divisible_by",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_عناصر": "jsonspec.validators.draft03.Draft03Validator.validate_items",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_فريد_عناصر": "jsonspec.validators.draft03.Draft03Validator.validate_unique_items",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_فورمات": "jsonspec.validators.draft03.Draft03Validator.validate_format",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_ماكسيموم": "jsonspec.validators.draft03.Draft03Validator.validate_maximum",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_مينيموم": "jsonspec.validators.draft03.Draft03Validator.validate_minimum",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_نوع": "jsonspec.validators.draft03.Draft03Validator.validate_type",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_يكستيندس": "jsonspec.validators.draft03.Draft03Validator.validate_extends",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فاليدات_ينوم": "jsonspec.validators.draft03.Draft03Validator.validate_enum",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_فيل": "jsonspec.validators.draft03.Draft03Validator.fail",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_كاتش_فيل": "jsonspec.validators.draft03.Draft03Validator.catch_fail",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_هل_اري": "jsonspec.validators.draft03.Draft03Validator.is_array",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_هل_بولين": "jsonspec.validators.draft03.Draft03Validator.is_boolean",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_هل_رقم": "jsonspec.validators.draft03.Draft03Validator.is_number",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_هل_نص": "jsonspec.validators.draft03.Draft03Validator.is_string",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_هل_نول": "jsonspec.validators.draft03.Draft03Validator.is_null",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_هل_وبتيونال": "jsonspec.validators.draft03.Draft03Validator.is_optional",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_هل_وبجيكت": "jsonspec.validators.draft03.Draft03Validator.is_object",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_هل_ينتيجير": "jsonspec.validators.draft03.Draft03Validator.is_integer",
+    "جسونسبيك_فاليداتورس_درافت_03_درافت_03_فاليداتور_يملك_افتراضي": "jsonspec.validators.draft03.Draft03Validator.has_default",
+    "جسونسبيك_فاليداتورس_درافت_03_فيل_كاتشير": "jsonspec.validators.draft03.FailCatcher",
+    "جسونسبيك_فاليداتورس_درافت_03_كومبيل": "jsonspec.validators.draft03.compile",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور": "jsonspec.validators.draft04.Draft04Validator",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات": "jsonspec.validators.draft04.Draft04Validator.validate",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_أدنى_بروبيرتيس": "jsonspec.validators.draft04.Draft04Validator.validate_min_properties",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_أدنى_طول": "jsonspec.validators.draft04.Draft04Validator.validate_min_length",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_أدنى_عناصر": "jsonspec.validators.draft04.Draft04Validator.validate_min_items",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_أقصى_بروبيرتيس": "jsonspec.validators.draft04.Draft04Validator.validate_max_properties",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_أقصى_طول": "jsonspec.validators.draft04.Draft04Validator.validate_max_length",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_أقصى_عناصر": "jsonspec.validators.draft04.Draft04Validator.validate_max_items",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_أي_من": "jsonspec.validators.draft04.Draft04Validator.validate_any_of",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_افتراضي_بروبيرتيس": "jsonspec.validators.draft04.Draft04Validator.validate_default_properties",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_باتيرن": "jsonspec.validators.draft04.Draft04Validator.validate_pattern",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_بروبيرتيس": "jsonspec.validators.draft04.Draft04Validator.validate_properties",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_ديبيندينسيس": "jsonspec.validators.draft04.Draft04Validator.validate_dependencies",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_ريكويريد": "jsonspec.validators.draft04.Draft04Validator.validate_required",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_عناصر": "jsonspec.validators.draft04.Draft04Validator.validate_items",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_فريد_عناصر": "jsonspec.validators.draft04.Draft04Validator.validate_unique_items",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_فورمات": "jsonspec.validators.draft04.Draft04Validator.validate_format",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_كل_من": "jsonspec.validators.draft04.Draft04Validator.validate_all_of",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_ماكسيموم": "jsonspec.validators.draft04.Draft04Validator.validate_maximum",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_مولتيبل_من": "jsonspec.validators.draft04.Draft04Validator.validate_multiple_of",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_مينيموم": "jsonspec.validators.draft04.Draft04Validator.validate_minimum",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_نوت": "jsonspec.validators.draft04.Draft04Validator.validate_not",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_نوع": "jsonspec.validators.draft04.Draft04Validator.validate_type",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_واحد_من": "jsonspec.validators.draft04.Draft04Validator.validate_one_of",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فاليدات_ينوم": "jsonspec.validators.draft04.Draft04Validator.validate_enum",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_فيل": "jsonspec.validators.draft04.Draft04Validator.fail",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_كاتش_فيل": "jsonspec.validators.draft04.Draft04Validator.catch_fail",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_هل_اري": "jsonspec.validators.draft04.Draft04Validator.is_array",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_هل_بولين": "jsonspec.validators.draft04.Draft04Validator.is_boolean",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_هل_رقم": "jsonspec.validators.draft04.Draft04Validator.is_number",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_هل_نص": "jsonspec.validators.draft04.Draft04Validator.is_string",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_هل_وبتيونال": "jsonspec.validators.draft04.Draft04Validator.is_optional",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_هل_وبجيكت": "jsonspec.validators.draft04.Draft04Validator.is_object",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_هل_ينتيجير": "jsonspec.validators.draft04.Draft04Validator.is_integer",
+    "جسونسبيك_فاليداتورس_درافت_04_درافت_04_فاليداتور_يملك_افتراضي": "jsonspec.validators.draft04.Draft04Validator.has_default",
+    "جسونسبيك_فاليداتورس_درافت_04_فيل_كاتشير": "jsonspec.validators.draft04.FailCatcher",
+    "جسونسبيك_فاليداتورس_درافت_04_كومبيل": "jsonspec.validators.draft04.compile",
+    "جسونسبيك_فاليداتورس_فاكتوريز_ريجيستير": "jsonspec.validators.factorize.register",
+    "جسونسبيك_فاليداتورس_فاكتوريز_فاكتوري": "jsonspec.validators.factorize.Factory",
+    "جسونسبيك_فاليداتورس_فاكتوريز_فاكتوري_ريجيستير": "jsonspec.validators.factorize.Factory.register",
+    "جسونسبيك_فاليداتورس_فاكتوريز_فاكتوري_لوكال": "jsonspec.validators.factorize.Factory.local",
+    "جسونسبيك_فاليداتورس_فاكتوريز_كونتيكست": "jsonspec.validators.factorize.Context",
+    "جسونسبيك_فاليداتورس_فاكتوريز_كونتيكست_ريسولف": "jsonspec.validators.factorize.Context.resolve",
+    "جسونسبيك_فاليداتورس_فورماتس_ريجيستير": "jsonspec.validators.formats.register",
+    "جسونسبيك_فاليداتورس_فورماتس_فورمات_ريجيستري": "jsonspec.validators.formats.FormatRegistry",
+    "جسونسبيك_فاليداتورس_فورماتس_فورمات_ريجيستري_حمّل": "jsonspec.validators.formats.FormatRegistry.load",
+    "جسونسبيك_فاليداتورس_فورماتس_فورمات_ريجيستري_ريجيستير": "jsonspec.validators.formats.FormatRegistry.register",
+    "جسونسبيك_فاليداتورس_وتيل_رفك_3339_إلى_تاريخ_ووقت": "jsonspec.validators.util.rfc3339_to_datetime",
+    "جسونسبيك_فاليداتورس_وتيل_فاليدات_رفك_3339_تاريخ_ووقت": "jsonspec.validators.util.validate_rfc3339_datetime",
+    "جسونسبيك_فاليداتورس_وتيل_فاليدات_ريجيكس": "jsonspec.validators.util.validate_regex",
+    "جسونسبيك_فاليداتورس_وتيل_فاليدات_كس_كولور": "jsonspec.validators.util.validate_css_color",
+    "جسونسبيك_فاليداتورس_وتيل_فاليدات_هوستنام": "jsonspec.validators.util.validate_hostname",
+    "جسونسبيك_فاليداتورس_وتيل_فاليدات_وتك_تاريخ": "jsonspec.validators.util.validate_utc_date",
+    "جسونسبيك_فاليداتورس_وتيل_فاليدات_وتك_تاريخ_ووقت": "jsonspec.validators.util.validate_utc_datetime",
+    "جسونسبيك_فاليداتورس_وتيل_فاليدات_وتك_ميليسيك": "jsonspec.validators.util.validate_utc_millisec",
+    "جسونسبيك_فاليداتورس_وتيل_فاليدات_وتك_وقت": "jsonspec.validators.util.validate_utc_time",
+    "جسونسبيك_فاليداتورس_وتيل_فاليدات_وري": "jsonspec.validators.util.validate_uri",
+    "جسونسبيك_فاليداتورس_وتيل_فاليدات_يبف_4": "jsonspec.validators.util.validate_ipv4",
+    "جسونسبيك_فاليداتورس_وتيل_فاليدات_يبف_6": "jsonspec.validators.util.validate_ipv6",
+    "جسونسبيك_فاليداتورس_وتيل_فاليدات_يميل": "jsonspec.validators.util.validate_email",
+    "جسونسبيك_فاليداتورس_وتيل_وفسيت": "jsonspec.validators.util.offset",
+    "جسونسبيك_فاليداتورس_وتيل_وفسيت_تزنام": "jsonspec.validators.util.offset.tzname",
+    "جسونسبيك_فاليداتورس_وتيل_وفسيت_وتكوفسيت": "jsonspec.validators.util.offset.utcoffset",
+    "جسونسبيك_فاليداتورس_وتيل_ونكاميل": "jsonspec.validators.util.uncamel",
+    "جسونسبيك_فاليداتورس_يكسيبتيونس_ريفيرينك_خطأ": "jsonspec.validators.exceptions.ReferenceError",
+    "جسونسبيك_فاليداتورس_يكسيبتيونس_سطّح": "jsonspec.validators.exceptions.flatten",
+    "جسونسبيك_فاليداتورس_يكسيبتيونس_فاليداتيون_خطأ": "jsonspec.validators.exceptions.ValidationError",
+    "جسونسبيك_فاليداتورس_يكسيبتيونس_فاليداتيون_خطأ_سطّح": "jsonspec.validators.exceptions.ValidationError.flatten",
+    "جسونسبيك_فاليداتورس_يكسيبتيونس_كومبيلاتيون_خطأ": "jsonspec.validators.exceptions.CompilationError",
+    "جسونسبيك_كلي_JSON_ستروكت": "jsonspec.cli.JSONStruct",
+    "جسونسبيك_كلي_JSON_ملف": "jsonspec.cli.JSONFile",
+    "جسونسبيك_كلي_أضف_كوماند": "jsonspec.cli.AddCommand",
+    "جسونسبيك_كلي_أضف_كوماند_ارجومينتس": "jsonspec.cli.AddCommand.arguments",
+    "جسونسبيك_كلي_أضف_كوماند_شغّل": "jsonspec.cli.AddCommand.run",
+    "جسونسبيك_كلي_احذف_كوماند": "jsonspec.cli.RemoveCommand",
+    "جسونسبيك_كلي_احذف_كوماند_ارجومينتس": "jsonspec.cli.RemoveCommand.arguments",
+    "جسونسبيك_كلي_احذف_كوماند_شغّل": "jsonspec.cli.RemoveCommand.run",
+    "جسونسبيك_كلي_انسخ_كوماند": "jsonspec.cli.CopyCommand",
+    "جسونسبيك_كلي_انسخ_كوماند_ارجومينتس": "jsonspec.cli.CopyCommand.arguments",
+    "جسونسبيك_كلي_انسخ_كوماند_شغّل": "jsonspec.cli.CopyCommand.run",
+    "جسونسبيك_كلي_بارس_بوينتير": "jsonspec.cli.parse_pointer",
+    "جسونسبيك_كلي_بارس_تارجيت": "jsonspec.cli.parse_target",
+    "جسونسبيك_كلي_بارس_دوكومينت": "jsonspec.cli.parse_document",
+    "جسونسبيك_كلي_بارس_ستشيما": "jsonspec.cli.parse_schema",
+    "جسونسبيك_كلي_بارس_فراجمينت": "jsonspec.cli.parse_fragment",
+    "جسونسبيك_كلي_بوينتير_ارجومينتس": "jsonspec.cli.pointer_arguments",
+    "جسونسبيك_كلي_تارجيت_ارجومينتس": "jsonspec.cli.target_arguments",
+    "جسونسبيك_كلي_تشيك_كوماند": "jsonspec.cli.CheckCommand",
+    "جسونسبيك_كلي_تشيك_كوماند_ارجومينتس": "jsonspec.cli.CheckCommand.arguments",
+    "جسونسبيك_كلي_تشيك_كوماند_شغّل": "jsonspec.cli.CheckCommand.run",
+    "جسونسبيك_كلي_جلب_بارسير": "jsonspec.cli.get_parser",
+    "جسونسبيك_كلي_دوكومينت_ارجومينتس": "jsonspec.cli.document_arguments",
+    "جسونسبيك_كلي_ديسابل_تسجيل": "jsonspec.cli.disable_logging",
+    "جسونسبيك_كلي_ريبلاك_كوماند": "jsonspec.cli.ReplaceCommand",
+    "جسونسبيك_كلي_ريبلاك_كوماند_ارجومينتس": "jsonspec.cli.ReplaceCommand.arguments",
+    "جسونسبيك_كلي_ريبلاك_كوماند_شغّل": "jsonspec.cli.ReplaceCommand.run",
+    "جسونسبيك_كلي_ستشيما_ارجومينتس": "jsonspec.cli.schema_arguments",
+    "جسونسبيك_كلي_فاليدات_كوماند": "jsonspec.cli.ValidateCommand",
+    "جسونسبيك_كلي_فاليدات_كوماند_ارجومينتس": "jsonspec.cli.ValidateCommand.arguments",
+    "جسونسبيك_كلي_فاليدات_كوماند_شغّل": "jsonspec.cli.ValidateCommand.run",
+    "جسونسبيك_كلي_فراجمينت_ارجومينتس": "jsonspec.cli.fragment_arguments",
+    "جسونسبيك_كلي_فورمات_اوتبوت": "jsonspec.cli.format_output",
+    "جسونسبيك_كلي_كوماند": "jsonspec.cli.Command",
+    "جسونسبيك_كلي_كوماند_ارجومينتس": "jsonspec.cli.Command.arguments",
+    "جسونسبيك_كلي_كوماند_بارس_ارجس": "jsonspec.cli.Command.parse_args",
+    "جسونسبيك_كلي_كوماند_شغّل": "jsonspec.cli.Command.run",
+    "جسونسبيك_كلي_موف_كوماند": "jsonspec.cli.MoveCommand",
+    "جسونسبيك_كلي_موف_كوماند_ارجومينتس": "jsonspec.cli.MoveCommand.arguments",
+    "جسونسبيك_كلي_موف_كوماند_شغّل": "jsonspec.cli.MoveCommand.run",
+    "جسونسبيك_كلي_مين": "jsonspec.cli.main",
+    "جسونسبيك_كلي_يكستراكت_كوماند": "jsonspec.cli.ExtractCommand",
+    "جسونسبيك_كلي_يكستراكت_كوماند_ارجومينتس": "jsonspec.cli.ExtractCommand.arguments",
+    "جسونسبيك_كلي_يكستراكت_كوماند_شغّل": "jsonspec.cli.ExtractCommand.run",
+    "جسونسبيك_كلي_يندينتاتيون_ارجومينتس": "jsonspec.cli.indentation_arguments",
+    "جسونسبيك_وبيراتيونس_أضف": "jsonspec.operations.add",
+    "جسونسبيك_وبيراتيونس_احذف": "jsonspec.operations.remove",
+    "جسونسبيك_وبيراتيونس_انسخ": "jsonspec.operations.copy",
+    "جسونسبيك_وبيراتيونس_باسيس_تارجيت": "jsonspec.operations.bases.Target",
+    "جسونسبيك_وبيراتيونس_باسيس_تارجيت_أضف": "jsonspec.operations.bases.Target.add",
+    "جسونسبيك_وبيراتيونس_باسيس_تارجيت_احذف": "jsonspec.operations.bases.Target.remove",
+    "جسونسبيك_وبيراتيونس_باسيس_تارجيت_انسخ": "jsonspec.operations.bases.Target.copy",
+    "جسونسبيك_وبيراتيونس_باسيس_تارجيت_تشيك": "jsonspec.operations.bases.Target.check",
+    "جسونسبيك_وبيراتيونس_باسيس_تارجيت_ريبلاك": "jsonspec.operations.bases.Target.replace",
+    "جسونسبيك_وبيراتيونس_باسيس_تارجيت_موف": "jsonspec.operations.bases.Target.move",
+    "جسونسبيك_وبيراتيونس_تشيك": "jsonspec.operations.check",
+    "جسونسبيك_وبيراتيونس_ريبلاك": "jsonspec.operations.replace",
+    "جسونسبيك_وبيراتيونس_موف": "jsonspec.operations.move",
+    "جسونسبيك_وبيراتيونس_يكسيبتيونس_خطأ": "jsonspec.operations.exceptions.Error",
+    "جسونسبيك_وبيراتيونس_يكسيبتيونس_نونيكسيستينت_تارجيت": "jsonspec.operations.exceptions.NonexistentTarget",
+}
+
+JSON_SPEC_CONSTS = {
+}
+
+IMPORT_MODULES = ['jsonspec', 'jsonspec.cli', 'jsonspec.operations', 'jsonspec.operations.bases', 'jsonspec.operations.exceptions', 'jsonspec.pointer', 'jsonspec.pointer.bases', 'jsonspec.pointer.exceptions', 'jsonspec.pointer.stages', 'jsonspec.reference', 'jsonspec.reference.bases', 'jsonspec.reference.exceptions', 'jsonspec.reference.providers', 'jsonspec.reference.util', 'jsonspec.validators', 'jsonspec.validators.bases', 'jsonspec.validators.draft03', 'jsonspec.validators.draft04', 'jsonspec.validators.exceptions', 'jsonspec.validators.factorize', 'jsonspec.validators.formats', 'jsonspec.validators.pointer_util', 'jsonspec.validators.util']
+IMPORT_CHECK = r"(?<![\w.])(?:jsonspec)\."
+IMPORT_STATEMENT = "import " + ", ".join(IMPORT_MODULES)
+
+JSON_SPEC_HELP = [
+    "# json_spec - مكتبة jsonspec للغة APL",
+]
+
+_JSON_SPEC_TOKEN = re.compile(
+    r"(?P<dot>\.)?"
+    r"(?P<word>(?!\d)[\w\u064B-\u065F\u0670]+)"
+    r"(?P<open>\s*\()?"
+)
+
+USER_NAMES = set()
+
+
+def _json_spec_replace(match):
+    dot = match.group("dot")
+    word = match.group("word")
+    open_paren = match.group("open")
+    if word in USER_NAMES:
+        return match.group(0)
+    if dot:
+        return match.group(0)
+    if word in JSON_SPEC_CONSTS:
+        return JSON_SPEC_CONSTS[word]
+    if word in JSON_SPEC_FUNCS:
+        return JSON_SPEC_FUNCS[word] + (open_paren or "")
+    return match.group(0)
+
+
+def JSON_SPEC_SUBSTITUTE(text):
+    """يترجم كلمات المكتبة في نص واحد ويُرجع المترجم."""
+    if not text:
+        return text
+    return _JSON_SPEC_TOKEN.sub(_json_spec_replace, text)
