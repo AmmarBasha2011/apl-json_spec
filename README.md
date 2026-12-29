@@ -1,3 +1,5 @@
+Last updated: 2026-12-05
+
 # مكتبة json_spec للغة APL
 
 مكتبة jsonspec للغة APL. كلمات عربية للغة APL تلف حزمة Python الحقيقية `jsonspec`.
